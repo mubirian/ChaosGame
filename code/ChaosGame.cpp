@@ -18,7 +18,21 @@ int main()
 	
 	vector<Vector2f> vertices;
 	vector<Vector2f> points;
+	// Load the font for the instructions
+	Font font;
 
+	if (!font.loadFromFile("assets/DejaVuSans.ttf"))
+	{
+	    cout << "Error loading font" << endl;
+	    return 1;
+	}
+
+	// Set up the instruction text
+	Text instructions;
+	instructions.setFont(font);
+	instructions.setCharacterSize(30);
+	instructions.setFillColor(Color::White);
+	instructions.setPosition(20, 20);
 	while (window.isOpen())
 	{
 		/*
@@ -54,6 +68,20 @@ int main()
 			}
 		    }
 		}
+		// Update instructions based on the user's progress
+		if (vertices.size() < 3)
+		{
+		    instructions.setString("Click to place vertex " +
+			to_string(vertices.size() + 1) + " of 3");
+		}
+		else if (points.empty())
+		{
+		    instructions.setString("Click anywhere to set the starting point");
+		}
+		else
+		{
+		    instructions.setString("Generating fractal...");
+		}
 		if (Keyboard::isKeyPressed(Keyboard::Escape))
 		{
 			window.close();
@@ -86,6 +114,7 @@ int main()
 		    window.draw(rect);
 		}
 		///TODO:  Draw points
+		window.draw(instructions);
 		window.display();
 	}
 }
