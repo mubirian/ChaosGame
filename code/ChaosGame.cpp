@@ -127,6 +127,7 @@ int main()
 		{
 		    vertices.clear();
 		    points.clear();
+			previousVertex = -1;
 		}
 		/*
 		****************************************
