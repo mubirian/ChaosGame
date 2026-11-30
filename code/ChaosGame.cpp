@@ -134,24 +134,36 @@ int main()
 		****************************************
 		*/
 	
-		if(points.size() > 0 && points.size() < 50000)
-		{
-		   for (int i = 0; i < 200 && points.size() < 50000; i++)
-		   {
-		   	int randomVertex = rand() % 3;
-		   	
-		   	Vector2f lastPoint = points.back();
-		   	Vector2f vertex = vertices[randomVertex];
-		   	
-		   	Vector2f newPoint(
-		   	    (lastPoint.x + vertex.x) / 2,
-		   	    (lastPoint.y + vertex.y) / 2
-		   	);
-		   	
-		   	points.push_back(newPoint);
-		   }
-		   	  
-		}
+		
+if (!points.empty() && vertices.size() == vertexCount &&
+    points.size() < 50000)
+{
+    float ratio = ratios[vertexCount - 3];
+
+    for (int i = 0; i < 200 && points.size() < 50000; i++)
+    {
+        int randomVertex;
+
+        do
+        {
+            randomVertex = rand() % vertexCount;
+        }
+        while (vertexCount >= 4 && randomVertex == previousVertex);
+
+        previousVertex = randomVertex;
+
+        Vector2f lastPoint = points.back();
+        Vector2f vertex = vertices[randomVertex];
+
+        Vector2f newPoint(
+            lastPoint.x + (vertex.x - lastPoint.x) * ratio,
+            lastPoint.y + (vertex.y - lastPoint.y) * ratio
+        );
+
+        points.push_back(newPoint);
+    }
+}
+
 	
 		/*
 		****************************************
