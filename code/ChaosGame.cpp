@@ -8,6 +8,8 @@
 #include <iostream>
 #include <sstream>
 #include <vector>
+#include <cstdlib>
+
 
 //Make the code easier to type with "using namespace"
 using namespace sf;
@@ -22,6 +24,14 @@ int main()
 	
 	vector<Vector2f> vertices;
 	vector<Vector2f> points;
+	
+	int vertexCount = 3;
+	int previousVertex = -1; 
+	
+	float ratios[] = {
+	    0.5f, 0.5f, 0.618f, 0.667f,
+	    0.692f, 0.707f, 0.742f, 0.764f
+	}; 
 	// Load the font for the instructions
 	Font font;
 
@@ -52,6 +62,26 @@ int main()
 					// Quit the game when the window is closed
 					window.close();
 		    }
+		    if (event.type == Event::KeyPressed)
+		    {
+		    	int selectedCount = vertexCount;
+		    	
+		    	if (event.key.code >= Keyboard::Num3 && event.key.code <= Keyboard::Num9)
+		    	{
+		    		selectedCount = event.key.code - Keyboard::Num0;
+		    	}
+		    	else if (event.key.code == Keyboard::Num0)
+		    	{
+		    		selectedCount = 10;
+		    	}
+		    	if (selectedCount != vertexCount)
+		    	{
+		    		vertexCount = selectedCount;
+		    		vertices.clear();
+		    		points.clear();
+		    		previousVertex = -1;
+		    	}
+		    }
 		    if (event.type == sf::Event::MouseButtonPressed)
 		    {
 			if (event.mouseButton.button == sf::Mouse::Left)
@@ -60,7 +90,7 @@ int main()
 			    std::cout << "mouse x: " << event.mouseButton.x << std::endl;
 			    std::cout << "mouse y: " << event.mouseButton.y << std::endl;
 	
-			    if(vertices.size() < 3)
+			    if(vertices.size() < vertexCount)
 			    {
 				vertices.push_back(Vector2f(event.mouseButton.x, event.mouseButton.y));
 			    }
@@ -75,10 +105,10 @@ int main()
 		    }
 		}
 		// Update instructions based on the user's progress
-		if (vertices.size() < 3)
+		if (vertices.size() < vertexCount)
 		{
 		    instructions.setString("Click to place vertex " +
-			to_string(vertices.size() + 1) + " of 3");
+			to_string(vertices.size() + 1) + " of " + to_string(vertexCount) + " (Press 3-9 or 0 to change polygon)");
 		}
 		else if (points.empty())
 		{
@@ -97,6 +127,7 @@ int main()
 		{
 		    vertices.clear();
 		    points.clear();
+			previousVertex = -1;
 		}
 		/*
 		****************************************
@@ -104,13 +135,36 @@ int main()
 		****************************************
 		*/
 	
-		if(points.size() > 0)
-		{
-		    ///generate more point(s)
-		    ///select random vertex
-		    ///calculate midpoint between random vertex and the last point in the vector
-		    ///push back the newly generated coord.
-		}
+		
+if (!points.empty() && vertices.size() == vertexCount &&
+    points.size() < 50000)
+{
+    float ratio = ratios[vertexCount - 3];
+
+    for (int i = 0; i < 200 && points.size() < 50000; i++)
+    {
+        int randomVertex;
+
+        do
+        {
+            randomVertex = rand() % vertexCount;
+        }
+        while (vertexCount >= 4 && randomVertex == previousVertex);
+
+        previousVertex = randomVertex;
+
+        Vector2f lastPoint = points.back();
+        Vector2f vertex = vertices[randomVertex];
+
+        Vector2f newPoint(
+            lastPoint.x + (vertex.x - lastPoint.x) * ratio,
+            lastPoint.y + (vertex.y - lastPoint.y) * ratio
+        );
+
+        points.push_back(newPoint);
+    }
+}
+
 	
 		/*
 		****************************************
@@ -133,7 +187,14 @@ int main()
 		    startingPoint.setFillColor(Color::Red);
 		    window.draw(startingPoint);
 		}
-		///TODO:  Draw points
+		RectangleShape pixel(Vector2f(1, 1));
+		pixel.setFillColor(Color::White);
+		
+		for (int i = 1; i < points.size(); i++)
+		{
+			pixel.setPosition(points[i]);
+			window.draw(pixel);
+		}
 		window.draw(instructions);
 		window.display();
 	}
