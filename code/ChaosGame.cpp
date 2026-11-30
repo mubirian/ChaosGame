@@ -62,8 +62,10 @@ int main()
 			    }
 			    else if(points.size() == 0)
 			    {
-				///fourth click
-				///push back to points vector
+			      // Store the starting point from the fourth click
+   			      points.push_back(Vector2f(event.mouseButton.x,
+                              				event.mouseButton.y));
+
 			    }
 			}
 		    }
@@ -112,6 +114,14 @@ int main()
 		    rect.setPosition(Vector2f(vertices[i].x, vertices[i].y));
 		    rect.setFillColor(Color::Blue);
 		    window.draw(rect);
+		}
+		// Display the starting point
+		if (!points.empty())
+		{
+		    CircleShape startingPoint(3);
+		    startingPoint.setPosition(points[0]);
+		    startingPoint.setFillColor(Color::Red);
+		    window.draw(startingPoint);
 		}
 		///TODO:  Draw points
 		window.draw(instructions);
