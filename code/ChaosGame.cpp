@@ -82,11 +82,17 @@ int main()
 		}
 		else
 		{
-		    instructions.setString("Generating fractal...");
+		    instructions.setString("Generating fractal... Press R to Reset");
 		}
 		if (Keyboard::isKeyPressed(Keyboard::Escape))
 		{
 			window.close();
+		}
+		// Reset the game when R is pressed
+		if (Keyboard::isKeyPressed(Keyboard::R))
+		{
+		    vertices.clear();
+		    points.clear();
 		}
 		/*
 		****************************************
