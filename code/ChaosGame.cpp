@@ -8,6 +8,8 @@
 #include <iostream>
 #include <sstream>
 #include <vector>
+#include <cstdlib>
+
 
 //Make the code easier to type with "using namespace"
 using namespace sf;
@@ -104,12 +106,23 @@ int main()
 		****************************************
 		*/
 	
-		if(points.size() > 0)
+		if(points.size() > 0 && points.size() < 50000)
 		{
-		    ///generate more point(s)
-		    ///select random vertex
-		    ///calculate midpoint between random vertex and the last point in the vector
-		    ///push back the newly generated coord.
+		   for (int i = 0; i < 200 && points.size() < 50000; i++)
+		   {
+		   	int randomVertex = rand() % 3;
+		   	
+		   	Vector2f lastPoint = points.back();
+		   	Vector2f vertex = vertices[randomVertex];
+		   	
+		   	Vector2f newPoint(
+		   	    (lastPoint.x + vertex.x) / 2,
+		   	    (lastPoint.y + vertex.y) / 2
+		   	);
+		   	
+		   	points.push_back(newPoint);
+		   }
+		   	  
 		}
 	
 		/*
@@ -133,7 +146,14 @@ int main()
 		    startingPoint.setFillColor(Color::Red);
 		    window.draw(startingPoint);
 		}
-		///TODO:  Draw points
+		RectangleShape pixel(Vector2f(1, 1));
+		pixel.setFillColor(Color::White);
+		
+		for (int i = 1; i < points.size(); i++)
+		{
+			pixel.setPosition(points[i]);
+			window.draw(pixel);
+		}
 		window.draw(instructions);
 		window.display();
 	}
